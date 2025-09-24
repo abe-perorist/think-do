@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini API デバッグ</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .debug-area { background: #f5f5f5; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        button { padding: 10px 20px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .result { background: white; padding: 10px; margin: 10px 0; border-left: 4px solid #28a745; }
+        .error { border-left-color: #dc3545; }
+    </style>
+</head>
+<body>
+    <h1>Gemini API デバッグツール</h1>
+    
+    <div class="debug-area">
+        <h3>APIキー確認</h3>
+        <p id="apiKeyStatus">確認中...</p>
+    </div>
+    
+    <div class="debug-area">
+        <h3>質問生成テスト</h3>
+        <button onclick="testQuestionGeneration()">質問生成をテスト</button>
+        <div id="questionResult" class="result" style="display: none;"></div>
+    </div>
+    
+    <div class="debug-area">
+        <h3>分析テスト</h3>
+        <button onclick="testAnalysis()">分析をテスト</button>
+        <div id="analysisResult" class="result" style="display: none;"></div>
+    </div>
+
+    <script src="api/gemini.js"></script>
+    <script>
+        // APIキー確認
+        document.getElementById('apiKeyStatus').textContent = 
+            window.geminiAPI && window.geminiAPI.isAPIKeySet() ? 
+            '✅ APIキーが設定されています' : 
+            '❌ APIキーが設定されていません';
+
+        // 質問生成テスト
+        async function testQuestionGeneration() {
+            const resultDiv = document.getElementById('questionResult');
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.innerHTML = 'テスト中...';
+            
+            try {
+                const question = await window.geminiAPI.generateConfirmationQuestion('買い物に行く');
+                resultDiv.innerHTML = `<strong>成功:</strong> ${question}`;
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `<strong>エラー:</strong> ${error.message}`;
+                console.error('質問生成エラー:', error);
+            }
+        }
+
+        // 分析テスト
+        async function testAnalysis() {
+            const resultDiv = document.getElementById('analysisResult');
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.innerHTML = 'テスト中...';
+            
+            try {
+                const analysis = await window.geminiAPI.analyzeTaskImportance('買い物に行く', '今日の夕飯の材料が必要だから');
+                resultDiv.innerHTML = `
+                    <strong>成功:</strong><br>
+                    重要度: ${analysis.importance}<br>
+                    緊急度: ${analysis.urgency}<br>
+                    理由: ${analysis.reason}<br>
+                    推奨: ${analysis.recommendation}
+                `;
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `<strong>エラー:</strong> ${error.message}`;
+                console.error('分析エラー:', error);
+            }
+        }
+    </script>
+</body>
+</html>

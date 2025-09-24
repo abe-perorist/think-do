@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Think-Do - AI思考整理ToDoリスト</title>
+    <meta name="description" content="思いついたことを気軽に記録し、AIが重要度を分析して本当にやるべきタスクに集中できるToDoリストアプリ">
+    <meta name="keywords" content="ToDo,タスク管理,AI,思考整理,生産性,効率化">
+    <meta name="author" content="Think-Do">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://think-do.vercel.app/">
+    <meta property="og:title" content="Think-Do - AI思考整理ToDoリスト">
+    <meta property="og:description" content="思いついたことを気軽に記録し、AIが重要度を分析して本当にやるべきタスクに集中できるToDoリストアプリ">
+    <meta property="og:image" content="https://think-do.vercel.app/og-image.png">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://think-do.vercel.app/">
+    <meta property="twitter:title" content="Think-Do - AI思考整理ToDoリスト">
+    <meta property="twitter:description" content="思いついたことを気軽に記録し、AIが重要度を分析して本当にやるべきタスクに集中できるToDoリストアプリ">
+    <meta property="twitter:image" content="https://think-do.vercel.app/og-image.png">
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-1HYK312WKQ"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-1HYK312WKQ');
+    </script>
+
+    <link rel="stylesheet" href="styles-v2.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- ヘッダー -->
+        <header class="app-header">
+            <h1>🤔 Think-Do</h1>
+            <p>思考を整理し、本当に重要なタスクに集中する</p>
+        </header>
+
+        <!-- メインコンテンツエリア -->
+        <main class="main-content">
+            <!-- Inboxタブ -->
+            <div id="inboxTab" class="tab-content active">
+                <div class="tab-header">
+                    <h2>📥 Inbox</h2>
+                    <p>思いついたことを気軽に記録</p>
+                </div>
+
+                <!-- クイック入力エリア -->
+                <div class="quick-input-section">
+                    <div class="input-method-tabs">
+                        <button id="textTab" class="input-tab-btn active">
+                            <span class="tab-icon">✏️</span>
+                            <span class="tab-label">テキスト</span>
+                        </button>
+                        <button id="voiceTab" class="input-tab-btn">
+                            <span class="tab-icon">🎤</span>
+                            <span class="tab-label">音声</span>
+                        </button>
+                    </div>
+
+                    <!-- テキスト入力エリア -->
+                    <div id="textInputArea" class="input-area">
+                        <div class="text-input-container">
+                            <textarea id="textInput" class="text-input" placeholder="思いついたことを入力..."></textarea>
+                            <div class="text-actions">
+                                <button id="saveTextBtn" class="save-btn">保存</button>
+                                <button id="clearTextBtn" class="cancel-btn">クリア</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 音声入力エリア -->
+                    <div id="voiceInputArea" class="input-area hidden">
+                        <div class="voice-controls">
+                            <button id="recordBtn" class="record-btn">
+                                <span class="mic-icon">🎤</span>
+                                <span class="btn-text">タップして録音</span>
+                            </button>
+                            <div id="recordingStatus" class="recording-status hidden">
+                                <span class="pulse"></span>
+                                録音中...
+                            </div>
+                        </div>
+                        <div id="transcriptResult" class="transcript-result hidden">
+                            <div class="transcript-content">
+                                <p id="transcriptText"></p>
+                            </div>
+                            <div class="transcript-actions">
+                                <button id="saveBtn" class="save-btn">保存</button>
+                                <button id="cancelBtn" class="cancel-btn">キャンセル</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inboxタスクリスト -->
+                <div class="inbox-tasks-section">
+                    <div class="section-header">
+                        <h3>📋 未確認のタスク <span id="inboxCount" class="count-badge">0</span></h3>
+                    </div>
+                    <div id="inboxTasks" class="task-list">
+                        <!-- Inboxタスクが動的に追加される -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Todayタブ -->
+            <div id="todayTab" class="tab-content">
+                <div class="tab-header">
+                    <h2>📅 Today</h2>
+                    <p>今日やるべきことに集中</p>
+                </div>
+
+                <!-- 今日のタスクリスト -->
+                <div class="today-tasks-section">
+                    <div class="section-header">
+                        <h3>🎯 今日のタスク <span id="todayCount" class="count-badge">0</span></h3>
+                        <div class="task-stats">
+                            <span id="completedCount" class="completed-count">完了: 0</span>
+                        </div>
+                    </div>
+                    <div id="todayTasks" class="task-list">
+                        <!-- 今日のタスクが動的に追加される -->
+                    </div>
+                </div>
+
+                <!-- 完了したタスク -->
+                <div class="completed-tasks-section">
+                    <div class="section-header">
+                        <h3>✅ 完了済み</h3>
+                    </div>
+                    <div id="completedTasks" class="task-list completed-list">
+                        <!-- 完了したタスクが動的に追加される -->
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- タブナビゲーション -->
+        <nav class="tab-navigation">
+            <button id="inboxNavBtn" class="nav-btn active" data-tab="inbox">
+                <span class="nav-icon">📥</span>
+                <span class="nav-label">Inbox</span>
+                <span id="inboxNavBadge" class="nav-badge hidden">0</span>
+            </button>
+            <button id="todayNavBtn" class="nav-btn" data-tab="today">
+                <span class="nav-icon">📅</span>
+                <span class="nav-label">Today</span>
+            </button>
+        </nav>
+
+        <!-- AI確認モーダル -->
+        <div id="aiModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>🤖 AI確認</h3>
+                    <button id="closeModal" class="close-btn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="task-preview">
+                        <p><strong>タスク:</strong></p>
+                        <p id="modalTaskText"></p>
+                    </div>
+                    
+                    <!-- AI質問エリア -->
+                    <div id="aiQuestionArea" class="ai-question">
+                        <div id="aiLoading" class="ai-loading hidden">
+                            <div class="loading-spinner"></div>
+                            <p>AIが質問を生成中...</p>
+                        </div>
+                        <div id="aiQuestionContent" class="hidden">
+                            <p id="aiQuestionText"></p>
+                        </div>
+                    </div>
+
+                    <!-- ユーザー回答エリア -->
+                    <div id="userResponseArea" class="user-response-area hidden">
+                        <label for="userResponseInput">あなたの回答:</label>
+                        <textarea id="userResponseInput" class="response-input" placeholder="質問に対する回答を入力してください..."></textarea>
+                        <div class="response-actions">
+                            <button id="analyzeBtn" class="analyze-btn">AI分析</button>
+                        </div>
+                    </div>
+
+                    <!-- AI分析結果エリア -->
+                    <div id="aiAnalysisArea" class="ai-analysis-area hidden">
+                        <div class="analysis-loading hidden">
+                            <div class="loading-spinner"></div>
+                            <p>AIが分析中...</p>
+                        </div>
+                        <div id="analysisResult" class="analysis-result hidden">
+                            <div class="analysis-scores">
+                                <div class="score-item">
+                                    <span class="score-label">重要度:</span>
+                                    <span id="importanceScore" class="score-value"></span>
+                                </div>
+                                <div class="score-item">
+                                    <span class="score-label">緊急度:</span>
+                                    <span id="urgencyScore" class="score-value"></span>
+                                </div>
+                            </div>
+                            <div class="analysis-reason">
+                                <p><strong>AIの分析:</strong></p>
+                                <p id="analysisReason"></p>
+                            </div>
+                            <div class="analysis-recommendation">
+                                <p><strong>推奨:</strong></p>
+                                <p id="analysisRecommendation"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 最終決定エリア -->
+                    <div id="finalDecisionArea" class="final-decision-area hidden">
+                        <div class="modal-actions">
+                            <button id="doTaskBtn" class="do-btn">やる</button>
+                            <button id="dontDoBtn" class="dont-btn">やらない</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 通知エリア -->
+        <div id="notification" class="notification hidden">
+            <span id="notificationText"></span>
+        </div>
+    </div>
+
+    <script src="script-v2.js"></script>
+</body>
+</html>
